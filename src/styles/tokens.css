@@ -1,0 +1,346 @@
+/*
+ * Design tokens — the single source of truth for colour, type, spacing, radius,
+ * elevation and motion.
+ *
+ *  1. :root            semantic colour + layout values (swap these for dark theme)
+ *  2. @theme           Tailwind namespaces (type, radius, shadow, easing, spacing unit)
+ *  3. @theme inline    maps semantic colours to Tailwind colour utilities
+ *
+ * Tailwind's default palette, radii, shadows and font sizes are reset so only
+ * these tokens can be used (`bg-red-500` simply doesn't exist here).
+ */
+
+:root {
+  color-scheme: light;
+
+  /*
+   * 60-30-10. Paper is the field, forest is structure and identity, violet is focus and
+   * selection only. Semantic colours (severity, status, danger) sit OUTSIDE this budget
+   * and only appear inside data: rows, statuses, charts.
+   */
+
+  /* ── 60 · Paper: canvas and content ───────────────────────── */
+  --canvas: #f5f2ea; /* page background */
+  --surface: #fbf9f4; /* sheets, dialogs, menus, inputs, KPI cells */
+  --surface-sunken: #ece7db; /* wells: segmented control, skeletons, kbd */
+  --surface-hover: #efebe1;
+  --overlay: rgb(16 36 27 / 0.32); /* dialogs: focus the decision */
+  --overlay-light: rgb(16 36 27 / 0.12); /* sheets: keep the list readable behind */
+  /* Frosted material: sticky table header, bulk bar, ⌘K palette. Nothing else. */
+  --frosted: rgb(251 249 244 / 0.85);
+
+  --border: #e4dfd3;
+  --border-strong: #d3ccbc;
+
+  --ink: #16201b; /* body text, page titles · 14.9:1 on canvas */
+  --ink-muted: #6b5e52; /* 5.6:1 on canvas, 6.0:1 on surface */
+  --ink-faint: #a39a8c; /* decorative only (rules, empty nodes) */
+  --ink-inverse: #fbf9f4;
+
+  /* ── 30 · Ledger forest: structure and identity ───────────── */
+  --forest-950: #10241b; /* sidebar */
+  --forest-900: #142d22;
+  --forest-800: #19382a; /* primary hover */
+  --forest-700: #1f4434; /* primary fill · paper text on it 10.3:1 */
+  --forest-100: #e3ebe4;
+
+  --primary: var(--forest-700);
+  --primary-hover: var(--forest-800);
+  --primary-active: var(--forest-900);
+  --primary-fg: var(--surface);
+
+  --sidebar: var(--forest-950);
+  --sidebar-ink: #e9e4d8; /* 12.8:1 on forest-950 */
+  --sidebar-ink-muted: #8fa396; /* 6.1:1 */
+  --sidebar-hover: rgb(233 228 216 / 0.06);
+  --sidebar-rule: rgb(233 228 216 / 0.1);
+
+  /* ── 10 · Ultraviolet: focus and selection only ───────────── *
+   * Focus rings, the active nav marker, selected rows/segments/filters, checkboxes and
+   * radios, inline links, the bulk-bar count. Never "do this", "good" or "bad". */
+  --accent: #5b3fe0; /* 5.8:1 on canvas */
+  --accent-hover: #4a2fc9;
+  --accent-on-dark: #b4a6ff; /* 7.6:1 on forest-950 */
+  --accent-subtle: #ece8fd; /* selected fill */
+  --accent-subtle-hover: #e2dcfc;
+  --accent-fg: #ffffff; /* check marks on violet · 6.5:1 */
+
+  --focus: var(--accent);
+
+  /* ── Data only: severity scale (ageing). Darkens as days grow. ──
+   * Text ≥ 5.7:1 on canvas; solids ≥ 3:1 on canvas (bar segments, dots).
+   * Deliberately not pure red: red means "destructive" (see --danger). */
+  --status-due-fg: #7a5200; /* amber · due today        6.2:1 on canvas */
+  --status-due-bg: #faf0d7;
+  --status-due-solid: #b07d12; /*                        3.2:1 */
+
+  --status-overdue-fg: #9a4600; /* orange · 1–9 days    5.8:1 */
+  --status-overdue-bg: #fce8d6;
+  --status-overdue-solid: #cc6316; /*                    3.5:1 */
+
+  --status-late-fg: #8a3519; /* sienna · 10–24 days      7.2:1 */
+  --status-late-bg: #f6e1d7;
+  --status-late-solid: #b4512a; /*                       4.5:1 */
+
+  --status-critical-fg: #6b1a2a; /* oxblood · 25+ days   10.4:1 */
+  --status-critical-bg: #f2e0e3;
+  --status-critical-solid: #7a2235; /*                   8.9:1 */
+
+  /* ── Data only: other statuses ────────────────────────────── */
+  --status-paused-fg: #475569; /*                        6.8:1 */
+  --status-paused-bg: #e9ecef;
+  --status-paused-solid: #64748b;
+
+  /* Sent: neutral slate, so nothing semantic sits near the violet. */
+  --status-info-fg: #5e6b73; /*                          4.9:1 */
+  --status-info-bg: #eceeef;
+  --status-info-solid: #5e6b73;
+
+  /* Delivered, paid: forest green, as dot + text. */
+  --status-success-fg: var(--forest-700); /*             9.7:1 */
+  --status-success-bg: var(--forest-100);
+  --status-success-solid: #2b6148; /*                    6.5:1 */
+
+  /* Failed delivery, rejected template: an error, so it borrows the danger hue. */
+  --status-failed-fg: var(--danger);
+  --status-failed-bg: var(--danger-subtle);
+  --status-failed-solid: var(--danger);
+
+  --status-neutral-fg: var(--ink-muted);
+  --status-neutral-bg: var(--surface-sunken);
+  --status-neutral-solid: #857f73; /*                    3.6:1 */
+
+  /* ── Data only: danger. Destructive actions and errors, never severity. ── */
+  --danger: #9b1c1c; /* 7.3:1 on canvas */
+  --danger-hover: #7f1717;
+  --danger-subtle: #fbe7e5;
+  --danger-fg: #ffffff;
+
+  /* ── Motion durations (zeroed under reduced motion) ───────── */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
+
+  /* ── Layout ───────────────────────────────────────────────── */
+  --sidebar-width: 248px;
+  --sidebar-width-collapsed: 64px;
+  --topbar-height: 56px;
+  --sheet-width: 480px;
+  --row-height: 40px;
+  --row-height-compact: 36px;
+  --table-header-height: 36px;
+  --control-height: 36px;
+  --control-height-sm: 32px;
+  --control-height-lg: 40px;
+
+  /* ── Ledger (Outstanding bills) ───────────────────────────── */
+  --ledger-row-height: 52px;
+  --ledger-row-height-compact: 44px;
+  --condensed-bar-height: 52px; /* Outstanding bills' condensing page bar */
+  --sticky-offset: 0px; /* what's pinned above a table's sticky header; set per page */
+  --ledger-header-height: 36px;
+  --ledger-indent: 24px; /* child bills under a party */
+  --ledger-col-select: 32px;
+  --ledger-col-party: minmax(180px, 1fr);
+  --ledger-col-amount: 112px;
+  --ledger-col-track: 240px; /* 150px track, "+Nd", the age */
+  --ledger-col-channels: 64px;
+  --ledger-col-actions: 104px;
+  --track-width: 150px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}
+
+@theme {
+  /* ── Typography ───────────────────────────────────────────── */
+  --font-*: initial;
+  /* UI and numbers. Digits are tabular by default; ₹ is supplied by IBM Plex Sans. */
+  --font-sans: 'Hanken Grotesk', 'Hanken Fallback', ui-sans-serif, system-ui, sans-serif;
+  /* Mono: bill numbers, token names, API keys. 13px. Never money or dates. */
+  --font-mono: 'IBM Plex Mono', 'Plex Mono Fallback', ui-monospace, Consolas, monospace;
+  /* Display: page titles, the hero figure, empty-state headlines. Never below 28px. */
+  --font-display: 'Newsreader', 'Newsreader Fallback', Georgia, serif;
+
+  /*
+   * Role-based scale, tuned for Hanken Grotesk. 13px is the floor for anything a user
+   * must read; the 11px micro-label is the only exception.
+   *
+   *   micro   11/16  micro-label: 600, uppercase, +0.08em      sans
+   *   xs      13/20  UI labels (500), help text, meta, status    sans
+   *   sm      14/22  body, controls, table cells                 sans
+   *   base    16/24  lead paragraphs                             sans
+   *   lg      18/26  dialog and sheet titles                     sans 500
+   *   xl      22/28  section headings, −0.01em                   sans 500
+   *   2xl     28/32  empty-state headlines (opsz 36)             serif
+   *   figure  30/36  KPI figures, tabular                        sans 500
+   *   3xl     40/44  secondary display figures                   serif
+   *   4xl     60/63  page titles (opsz 72)                       serif
+   *   hero    72/72  the overview hero figure (opsz 72)          serif
+   */
+  --text-*: initial;
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1rem;
+  --text-micro--letter-spacing: 0.08em;
+  --text-micro--font-weight: 600;
+  --text-note: 0.75rem; /* status notes under a party name only */
+  --text-note--line-height: 1rem;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.375rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.625rem;
+  --text-lg--letter-spacing: -0.005em;
+  --text-brand: 1.25rem; /* the wordmark only: Newsreader, optical size follows */
+  --text-brand--line-height: 1.5rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.75rem;
+  --text-xl--letter-spacing: -0.01em;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2rem;
+  --text-2xl--letter-spacing: -0.015em;
+  --text-figure: 1.875rem;
+  --text-figure--line-height: 2.25rem;
+  --text-figure--letter-spacing: -0.01em;
+  --text-3xl: 2.5rem;
+  --text-3xl--line-height: 2.75rem;
+  --text-3xl--letter-spacing: -0.015em;
+  --text-bar: 0.9375rem; /* the condensed page bar's title: 15px */
+  --text-bar--line-height: 1.25rem;
+  --text-page: 3rem; /* page titles: 48px */
+  --text-page--line-height: 1.05;
+  --text-page--letter-spacing: -0.015em;
+  --text-4xl: 3.75rem;
+  --text-4xl--line-height: 1.05;
+  --text-4xl--letter-spacing: -0.015em;
+  --text-hero: 4.5rem;
+  --text-hero--line-height: 1;
+  --text-hero--letter-spacing: -0.015em;
+
+  --tracking-display: -0.015em;
+  --tracking-heading: -0.01em;
+  --tracking-label: 0.08em;
+
+  /* ── Spacing: 4px unit → p-1=4, p-2=8, p-3=12, p-4=16, p-6=24, p-8=32 … */
+  --spacing: 4px;
+
+  /* ── Radius ───────────────────────────────────────────────── */
+  --radius-*: initial;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* ── Elevation: only for things that float ────────────────── */
+  --shadow-*: initial;
+  --shadow-xs: 0 1px 0 rgb(16 36 27 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(16 36 27 / 0.07), 0 1px 1px rgb(16 36 27 / 0.04);
+  --shadow-md: 0 4px 12px -2px rgb(16 36 27 / 0.1), 0 2px 4px -2px rgb(16 36 27 / 0.06);
+  --shadow-lg: 0 16px 40px -8px rgb(16 36 27 / 0.2), 0 4px 8px -4px rgb(16 36 27 / 0.08);
+
+  /* ── Easing ───────────────────────────────────────────────── */
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* ── Layout ───────────────────────────────────────────────── */
+  --container-content: 1440px;
+  --container-wide: 1800px; /* app content beside the sidebar */
+  --container-prose: 40rem;
+
+  /* ── Keyframes for CSS-driven primitives (Radix data-state) ─ */
+  --animate-shimmer: shimmer 1.6s var(--ease-in-out) infinite;
+
+  @keyframes shimmer {
+    0% {
+      background-position: 100% 0;
+    }
+    100% {
+      background-position: -100% 0;
+    }
+  }
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--surface-sunken);
+  --color-hover: var(--surface-hover);
+  --color-overlay: var(--overlay);
+  --color-overlay-light: var(--overlay-light);
+
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-ink-inverse: var(--ink-inverse);
+
+  --color-frosted: var(--frosted);
+
+  --color-forest-950: var(--forest-950);
+  --color-forest-900: var(--forest-900);
+  --color-forest-800: var(--forest-800);
+  --color-forest-700: var(--forest-700);
+  --color-forest-100: var(--forest-100);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-primary-fg: var(--primary-fg);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-ink: var(--sidebar-ink);
+  --color-sidebar-ink-muted: var(--sidebar-ink-muted);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-rule: var(--sidebar-rule);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-on-dark: var(--accent-on-dark);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-subtle-hover: var(--accent-subtle-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-focus: var(--focus);
+
+  --color-due: var(--status-due-fg);
+  --color-due-bg: var(--status-due-bg);
+  --color-due-solid: var(--status-due-solid);
+  --color-overdue: var(--status-overdue-fg);
+  --color-overdue-bg: var(--status-overdue-bg);
+  --color-overdue-solid: var(--status-overdue-solid);
+  --color-late: var(--status-late-fg);
+  --color-late-bg: var(--status-late-bg);
+  --color-late-solid: var(--status-late-solid);
+  --color-critical: var(--status-critical-fg);
+  --color-critical-bg: var(--status-critical-bg);
+  --color-critical-solid: var(--status-critical-solid);
+  --color-paused: var(--status-paused-fg);
+  --color-paused-bg: var(--status-paused-bg);
+  --color-paused-solid: var(--status-paused-solid);
+  --color-info: var(--status-info-fg);
+  --color-info-bg: var(--status-info-bg);
+  --color-info-solid: var(--status-info-solid);
+  --color-success: var(--status-success-fg);
+  --color-success-bg: var(--status-success-bg);
+  --color-success-solid: var(--status-success-solid);
+  --color-failed: var(--status-failed-fg);
+  --color-failed-bg: var(--status-failed-bg);
+  --color-failed-solid: var(--status-failed-solid);
+  --color-neutral: var(--status-neutral-fg);
+  --color-neutral-bg: var(--status-neutral-bg);
+  --color-neutral-solid: var(--status-neutral-solid);
+
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-danger-fg: var(--danger-fg);
+}

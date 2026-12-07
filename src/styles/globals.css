@@ -1,0 +1,272 @@
+@import './fonts.css';
+
+@import 'tailwindcss';
+@import './tokens.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-sm text-ink;
+    min-height: 100dvh;
+  }
+
+  /*
+   * Paper grain on the canvas only: fractal noise tinted forest-950 (16 36 27), at 3%.
+   * Fixed and behind content (z −1), so surfaces, the sidebar and text sit on top of it.
+   */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.063 0 0 0 0 0.141 0 0 0 0 0.106 0 0 0 1.4 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  @media print {
+    body::before {
+      display: none;
+    }
+  }
+
+  ::selection {
+    background: var(--accent-subtle-hover);
+    color: var(--ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer utilities {
+  /*
+   * Figures: money, dates, counts. Hanken Grotesk digits are tabular by default;
+   * this keeps fallbacks tabular too. (Mono is for bill numbers, tokens and keys only.)
+   */
+  .figures {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum';
+  }
+
+  /* The one micro-label style: sidebar groups, eyebrows, KPI labels. */
+  .micro-label {
+    font-family: var(--font-sans);
+    font-size: var(--text-micro);
+    line-height: var(--text-micro--line-height);
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  /*
+   * Newsreader. Only at 28px and up. Optical size is set explicitly:
+   *   .display     opsz 72: page titles, the hero figure
+   *   .display-sm  opsz 36: empty-state headlines
+   */
+  .display,
+  .display-sm {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: var(--tracking-display);
+    font-variation-settings: 'opsz' 72;
+  }
+  .display-sm {
+    font-variation-settings: 'opsz' 36;
+  }
+
+  /* Identifiers: bill numbers, token names, keys. Always 13px. */
+  .mono {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    letter-spacing: 0;
+  }
+
+  /*
+   * Frosted material. Allowed ONLY on the sticky table header, the floating bulk bar and
+   * the ⌘K palette. Solid paper where backdrop-filter is unsupported or transparency is
+   * reduced.
+   */
+  .frosted {
+    background: var(--surface);
+    @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+      background: var(--frosted);
+      -webkit-backdrop-filter: blur(12px) saturate(1.1);
+      backdrop-filter: blur(12px) saturate(1.1);
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      background: var(--surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  .focus-ring {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    &:focus-visible {
+      outline-color: var(--focus);
+    }
+  }
+
+  .transition-base {
+    transition-duration: var(--duration-base);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .transition-fast {
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .skeleton-shimmer {
+    background: linear-gradient(
+      90deg,
+      var(--surface-sunken) 0%,
+      var(--surface-hover) 50%,
+      var(--surface-sunken) 100%
+    );
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton-shimmer {
+      animation: none;
+    }
+  }
+}
+
+/*
+ * Sheet push-back: while a sheet or dialog is open, the page behind it recedes a step
+ * (scale 0.985, slightly darker). Modal surfaces carry [data-modal-surface]; the page
+ * wrapper carries .pushback. The origin follows the viewport centre (see usePushback).
+ * Off under reduced motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .pushback {
+    transform-origin: 50% var(--pushback-origin, 50vh);
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      filter var(--duration-base) var(--ease-out);
+  }
+  body:has([data-modal-surface][data-state='open']) .pushback {
+    transform: scale(0.985);
+    filter: brightness(0.97);
+  }
+}
+
+@keyframes progress {
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
+/* Radix data-state enter/exit animations, driven by tokens. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    transform: translateY(2px) scale(0.98);
+  }
+}
+@keyframes slide-in-right {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+@keyframes slide-out-right {
+  to {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+@layer utilities {
+  .anim-overlay[data-state='open'] {
+    animation: fade-in var(--duration-base) var(--ease-out);
+  }
+  .anim-overlay[data-state='closed'] {
+    animation: fade-out var(--duration-fast) var(--ease-out);
+  }
+  .anim-pop[data-state='open'] {
+    animation: pop-in var(--duration-base) var(--ease-out);
+  }
+  .anim-pop[data-state='closed'] {
+    animation: pop-out var(--duration-fast) var(--ease-out);
+  }
+  /* Child bills appearing under an expanded party. */
+  .anim-row-in {
+    animation: fade-in var(--duration-base) var(--ease-out);
+  }
+  /* A modal sets pointer-events: none on <body>; toasts must stay pressable (Undo). */
+  [data-sonner-toast] {
+    pointer-events: auto;
+  }
+  /* While a detail sheet is open, toasts sit beside it rather than over its footer
+     (where Pause/Resume live), so Undo is always reachable. */
+  body:has(.anim-sheet[data-state='open']) [data-sonner-toaster][data-x-position='right'] {
+    right: calc(var(--sheet-width) + 24px) !important;
+  }
+  /* Route loading bar: grows towards 90% and waits; only shows after 150ms. */
+  .anim-progress {
+    transform: scaleX(0);
+    animation: progress 8s cubic-bezier(0.1, 0.6, 0.2, 1) 150ms forwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .anim-progress {
+      animation: none;
+      transform: scaleX(0.9);
+    }
+  }
+  .anim-sheet[data-state='open'] {
+    animation: slide-in-right var(--duration-slow) var(--ease-out);
+  }
+  .anim-sheet[data-state='closed'] {
+    animation: slide-out-right var(--duration-base) var(--ease-out);
+  }
+}
